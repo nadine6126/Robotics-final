@@ -20,14 +20,13 @@ export function SystemLogs({ logs }: SystemLogsProps) {
     }
   }, [logs]);
 
-
   return (
-
-    <div className="rounded-xl border-white/30 bg-black/20 backdrop-blur-xl h-32">
+    <div className="rounded-xl border-white/30 bg-black/20 backdrop-blur-xl">
       <div className="border-b border-white/30 px-4 py-2">
         <h2 className="text-sm font-medium">System Logs</h2>
       </div>
-      <div ref={scrollRef} className="h-36 overflow-y-auto p-3 font-mono text-xs scrollbar-thin">
+      {/* ✅ FIX: h-32 di container dihapus, scroll hanya di div ini */}
+      <div ref={scrollRef} className="h-48 overflow-y-auto p-3 font-mono text-xs scrollbar-thin">
         {logs.map((log, i) => (
           <div key={i} className="py-0.5">
             <span className="text-muted-foreground">[{log.timestamp}]</span>{' '}
@@ -38,4 +37,3 @@ export function SystemLogs({ logs }: SystemLogsProps) {
     </div>
   );
 }
-

@@ -21,9 +21,9 @@ app.add_middleware(
 )
 
 # ✅ FIX: Cek ../data/yolo11n.pt DULU (lokasi file kamu yang benar)
-model_path = '../data/yolo11n.pt'
+model_path = '../data/best.pt'
 if not os.path.exists(model_path):
-    model_path = 'yolo11n.pt'
+    model_path = 'best.pt'
 if not os.path.exists(model_path):
     raise FileNotFoundError(f"❌ Model tidak ditemukan! Pastikan yolo11n.pt ada di folder robotics/data/")
 
@@ -47,6 +47,7 @@ async def predict(req: PredictRequest):
         frame = cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
 
         results = model.predict(frame, conf=0.5, verbose=False, half=False)
+
         detections = []
         if results[0].boxes is not None:
             boxes = results[0].boxes.xyxy.cpu().numpy()
@@ -59,7 +60,6 @@ async def predict(req: PredictRequest):
                     "confidence": float(confs[i]) * 100,
                     "box":        [float(x) for x in boxes[i].tolist()]
                 })
-
 
         top_det = max(
             detections,

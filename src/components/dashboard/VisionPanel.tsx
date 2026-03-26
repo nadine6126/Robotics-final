@@ -44,11 +44,11 @@ export function VisionPanel({
 
   // ✅ FIX: Warna untuk Star, Circle, Rectangle (bukan Square!)
   const colorMap: Record<string, string> = {
-    Star:      '#f59e0b', // kuning
-    Circle:    '#10b981', // hijau
-    Rectangle: '#3b82f6', // biru
-    // fallback juga untuk Square kalau dataset pakai nama itu
-    Square:    '#3b82f6',
+    star:      '#f59e0b', // kuning
+    circle:    '#10b981', // hijau
+    square:    '#3b82f6', // biru
+    
+    rectangle: '#3b82f6', // fallback
   };
 
   // Track detection history
@@ -279,29 +279,27 @@ export function VisionPanel({
     ctx.lineWidth   = 2;
 
     // ✅ FIX: simulasi pakai Rectangle bukan Square
-if (detection.target === 'Star') {
-      drawStar(ctx, cx, cy, 35, 5);
-    } else if (detection.target === 'Rectangle') {
-      ctx.strokeRect(cx - 35, cy - 25, 70, 50);
+    if (detection.target === 'star') {
+      drawStar(ctx, cx, cy, 50, 5);
+    } else if (detection.target === 'square') {
+      ctx.strokeRect(cx - 50, cy - 35, 100, 70);
     } else {
       ctx.beginPath();
-      ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 45, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     ctx.strokeStyle = '#10b981';
     ctx.lineWidth   = 2;
     ctx.setLineDash([6, 4]);
-ctx.strokeRect(cx - 40, cy - 40, 80, 80);
+    ctx.strokeRect(cx - 65, cy - 65, 130, 130);
     ctx.setLineDash([]);
   }, [detection, emergencyStop, cameraOn]);
 
   // --- RENDER ---
   return (
-    <div className="flex h-full flex-col rounded-xl border-white/30 bg-black/20 backdrop-blur-xl overflow-hidden">
+    <div className="flex h-full flex-col rounded-lg border border-border bg-card overflow-hidden">
       <div className="flex items-center justify-between border-b border-border px-4 py-2">
-
-
         <h2 className="text-sm font-medium">Vision Control System</h2>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
@@ -397,8 +395,8 @@ ctx.strokeRect(cx - 40, cy - 40, 80, 80);
               <div key={index} className="flex items-center gap-1">
                 {/* ✅ FIX: icon untuk Rectangle */}
                 <span>
-                  {item.target === 'Star'      ? '★' :
-                   item.target === 'Rectangle' ? '▬' : '●'}
+                  {item.target === 'star'      ? '★' :
+                   item.target === 'square' ? '■' : '●'}
                 </span>
                 <span className="text-blue-400">{item.target}</span>
                 <span className="text-green-400">{item.confidence.toFixed(0)}%</span>
