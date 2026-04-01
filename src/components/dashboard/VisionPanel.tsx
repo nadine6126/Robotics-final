@@ -298,7 +298,7 @@ export function VisionPanel({
 
   // --- RENDER ---
   return (
-    <div className="flex h-full flex-col rounded-lg border border-border bg-card overflow-hidden">
+    <div className="flex h-full flex-col rounded-xl border border-white/10 bg-black/20 backdrop-blur-xl overflow-hidden">
       <div className="flex items-center justify-between border-b border-border px-4 py-2">
         <h2 className="text-sm font-medium">Vision Control System</h2>
         <div className="flex items-center gap-3">
@@ -332,7 +332,7 @@ export function VisionPanel({
           <div className="relative h-full w-full">
             <video
               ref={videoRef} autoPlay playsInline muted
-              className="absolute inset-0 w-full h-full object-contain z-0"
+              className="absolute inset-0 w-full h-full object-cover z-0"
             />
             <canvas
               ref={overlayRef}

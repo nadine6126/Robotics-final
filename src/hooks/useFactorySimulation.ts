@@ -7,11 +7,7 @@ export interface DetectionData {
   confidence: number;
 }
 
-export interface PIDData {
-  time: number;
-  setpoint: number;
-  actual: number;
-}
+
 
 export interface LogEntry {
   timestamp: string;
@@ -28,10 +24,7 @@ export interface InventoryCount {
 
 export interface FactoryState {
   systemHealth: 'Online' | 'Warning' | 'Offline';
-  aiMode: boolean;
   detection: DetectionData;
-  pidHistory: PIDData[];
-  pidParams: { kp: number; ki: number; kd: number };
   inventory: InventoryCount;
   logs: LogEntry[];
   emergencyStop: boolean;
@@ -50,16 +43,12 @@ function getTimestamp() {
 export function useFactorySimulation() {
   const [state, setState] = useState<FactoryState>({
     systemHealth: 'Online',
-    aiMode: true,
     detection: { target: 'None' as OrigamiShape, confidence: 0 },
-
-    pidHistory: [],
-    pidParams: { kp: 1.2, ki: 0.3, kd: 0.05 },
     inventory: { Star: 0, Square: 0, Circle: 0 },
     logs: [
       { timestamp: getTimestamp(), message: 'System initialized successfully', type: 'info' },
 { timestamp: getTimestamp(), message: 'YOLO11-Origami model loaded', type: 'success' },
-      { timestamp: getTimestamp(), message: 'PID controller calibrated', type: 'info' },
+
     ],
     emergencyStop: false,
     boxCapacity: 30,
@@ -69,46 +58,9 @@ export function useFactorySimulation() {
 
   const tickRef = useRef(0);
 
-  useEffect(() => {
-    if (state.emergencyStop) return;
-
-    const interval = setInterval(() => {
-      tickRef.current += 1;
-      const t = tickRef.current;
-
-      setState(prev => {
-        const setpoint = 90 + Math.sin(t * 0.1) * 20;
-        const noise = (Math.random() - 0.5) * 8 / prev.pidParams.kp;
-        const actual = setpoint + noise;
-
-        const newPidPoint: PIDData = { time: t, setpoint, actual };
-        const pidHistory = [...prev.pidHistory.slice(-49), newPidPoint];
-
-        return {
-          ...prev,
-          pidHistory,
-        };
-      });
-    }, 1000);
 
 
-    return () => clearInterval(interval);
-  }, [state.emergencyStop, state.aiMode, state.cameraOn]);
 
-  const toggleAiMode = useCallback(() => {
-    setState(prev => {
-      const newMode = !prev.aiMode;
-      return {
-        ...prev,
-        aiMode: newMode,
-        logs: [...prev.logs, {
-          timestamp: getTimestamp(),
-          message: `Switched to ${newMode ? 'Automatic AI' : 'Manual Control'} Mode`,
-          type: 'info',
-        }],
-      };
-    });
-  }, []);
 
   const triggerEmergencyStop = useCallback(() => {
     setState(prev => ({
@@ -130,7 +82,6 @@ export function useFactorySimulation() {
       emergencyStop: false,
       systemHealth: 'Online',
       inventory: { Star: 0, Square: 0, Circle: 0 },
-      pidHistory: [],
       logs: [...prev.logs, {
         timestamp: getTimestamp(),
         message: 'System reset complete',
@@ -139,12 +90,7 @@ export function useFactorySimulation() {
     }));
   }, []);
 
-  const setPidParams = useCallback((params: Partial<{ kp: number; ki: number; kd: number }>) => {
-    setState(prev => ({
-      ...prev,
-      pidParams: { ...prev.pidParams, ...params },
-    }));
-  }, []);
+
 
   const toggleCamera = useCallback(() => {
     setState(prev => {
@@ -166,7 +112,7 @@ export function useFactorySimulation() {
       const newInventory = { ...prev.inventory };
       newInventory[shape as keyof InventoryCount] += 1;
       const totalItems = Object.values(newInventory).reduce((a, b) => a + b as number, 0);
-      let newLogs = [...prev.logs];
+      const newLogs = [...prev.logs];
       newLogs.push({
         timestamp: getTimestamp(),
         message: `${shape} Origami Detected & Sorted (conf: ${confidence.toFixed(1)}%)`,
@@ -203,5 +149,5 @@ export function useFactorySimulation() {
     });
   }, []);
 
-  return { state, toggleAiMode, triggerEmergencyStop, resetSystem, setPidParams, toggleCamera, toggleConveyor, incrementInventory };
+  return { state, triggerEmergencyStop, resetSystem, toggleCamera, toggleConveyor, incrementInventory };
 }
