@@ -105,7 +105,9 @@ export function VisionPanel({
 
         const top = data.top;
         if (top && top.confidence > 50 && onShapeDetected) {
-          onShapeDetected(top.class as OrigamiShape, top.confidence);
+          // Capitalize first letter: 'circle' -> 'Circle' to match OrigamiShape type
+          const shapeName = (top.class.charAt(0).toUpperCase() + top.class.slice(1)) as OrigamiShape;
+          onShapeDetected(shapeName, top.confidence);
         }
       } else {
         console.warn(`Backend responded with status: ${response.status}`);
@@ -317,7 +319,7 @@ export function VisionPanel({
             variant={cameraOn ? 'default' : 'outline'}
             size="sm"
             onClick={onToggleCamera}
-            disabled={emergencyStop}
+            disabled={false}
             className={`gap-1.5 ${cameraOn ? 'bg-green-500 hover:bg-green-600 text-white' : ''}`}
           >
             {cameraOn

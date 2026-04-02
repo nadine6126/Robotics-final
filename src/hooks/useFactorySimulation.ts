@@ -1,13 +1,11 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
 
 export type OrigamiShape = 'Star' | 'Square' | 'Circle';
 
 export interface DetectionData {
-  target: OrigamiShape;
+  target: OrigamiShape | 'None'; // ✅ FIX: 'None' adalah state valid saat belum ada deteksi
   confidence: number;
 }
-
-
 
 export interface LogEntry {
   timestamp: string;
@@ -21,7 +19,6 @@ export interface InventoryCount {
   Circle: number;
 }
 
-
 export interface FactoryState {
   systemHealth: 'Online' | 'Warning' | 'Offline';
   detection: DetectionData;
@@ -33,9 +30,6 @@ export interface FactoryState {
   conveyorOn: boolean;
 }
 
-
-const shapes: OrigamiShape[] = ['Star', 'Square', 'Circle'];
-
 function getTimestamp() {
   return new Date().toLocaleTimeString('en-US', { hour12: false });
 }
@@ -43,12 +37,12 @@ function getTimestamp() {
 export function useFactorySimulation() {
   const [state, setState] = useState<FactoryState>({
     systemHealth: 'Online',
-    detection: { target: 'None' as OrigamiShape, confidence: 0 },
+    detection: { target: 'None', confidence: 0 }, // ✅ FIX: tidak perlu 'as OrigamiShape' lagi
     inventory: { Star: 0, Square: 0, Circle: 0 },
     logs: [
       { timestamp: getTimestamp(), message: 'System initialized successfully', type: 'info' },
-{ timestamp: getTimestamp(), message: 'YOLO11-Origami model loaded', type: 'success' },
-
+      { timestamp: getTimestamp(), message: 'YOLO11-Origami model loaded', type: 'success' },
+      { timestamp: getTimestamp(), message: 'PID controller calibrated', type: 'info' },
     ],
     emergencyStop: false,
     boxCapacity: 30,
@@ -57,10 +51,6 @@ export function useFactorySimulation() {
   });
 
   const tickRef = useRef(0);
-
-
-
-
 
   const triggerEmergencyStop = useCallback(() => {
     setState(prev => ({
@@ -82,6 +72,7 @@ export function useFactorySimulation() {
       emergencyStop: false,
       systemHealth: 'Online',
       inventory: { Star: 0, Square: 0, Circle: 0 },
+      detection: { target: 'None', confidence: 0 },
       logs: [...prev.logs, {
         timestamp: getTimestamp(),
         message: 'System reset complete',
@@ -89,8 +80,6 @@ export function useFactorySimulation() {
       }],
     }));
   }, []);
-
-
 
   const toggleCamera = useCallback(() => {
     setState(prev => {
@@ -109,22 +98,28 @@ export function useFactorySimulation() {
 
   const incrementInventory = useCallback((shape: OrigamiShape, confidence: number) => {
     setState(prev => {
+      if (prev.emergencyStop) return prev; // ✅ FIX: jangan increment kalau emergency stop aktif
+
       const newInventory = { ...prev.inventory };
-      newInventory[shape as keyof InventoryCount] += 1;
-      const totalItems = Object.values(newInventory).reduce((a, b) => a + b as number, 0);
+      newInventory[shape] += 1;
+
+      const totalItems = newInventory.Star + newInventory.Square + newInventory.Circle;
       const newLogs = [...prev.logs];
+
       newLogs.push({
         timestamp: getTimestamp(),
         message: `${shape} Origami Detected & Sorted (conf: ${confidence.toFixed(1)}%)`,
         type: 'success',
       });
+
       if (totalItems % 10 === 0) {
         newLogs.push({
           timestamp: getTimestamp(),
-          message: `BOX CAPACITY WARNING - ${totalItems}/${prev.boxCapacity} items`,
+          message: `BOX CAPACITY WARNING — ${totalItems}/${prev.boxCapacity} items`,
           type: 'warning',
         });
       }
+
       return {
         ...prev,
         inventory: newInventory,

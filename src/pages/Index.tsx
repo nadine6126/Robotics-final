@@ -39,7 +39,11 @@ const Index = () => {
 
             {/* Right Sidebar - Inventory + Logs stack */}
             <div className="lg:col-span-2 lg:col-start-3 space-y-4">
-              <InventoryPanel inventory={state.inventory} boxCapacity={state.boxCapacity} />
+              <InventoryPanel
+                inventory={state.inventory}
+                boxCapacity={state.boxCapacity}
+                onEmergencyStop={triggerEmergencyStop}
+              />
               <SystemLogs logs={state.logs} />
             </div>
           </div>
@@ -50,4 +54,3 @@ const Index = () => {
 };
 
 export default Index;
-
